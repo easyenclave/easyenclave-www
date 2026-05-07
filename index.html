@@ -1,119 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EasyEnclave Mini - Minimal confidential computing for Intel TDX</title>
-  <meta name="description" content="EasyEnclave development has moved to EasyEnclave Mini: a CPU-only, Linux-first, low-LOC runtime for Intel TDX confidential VMs and ZDR model workflows.">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyEnclave Mini — Where we're going, we don't need commands</title>
+<meta name="description" content="EasyEnclave Mini is a ~50MB Intel TDX runtime. No general-purpose distro. No container runtime. No SSH. No HTTP server. Boot. Attest. Run.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.classless.fuchsia.min.css">
 </head>
 <body>
 
-<nav>
-  <a href="/" class="logo">EasyEnclave Mini</a>
-  <div class="links">
-    <a href="#why">Why Mini</a>
-    <a href="#inside">Inside</a>
-    <a href="#migration">Migration</a>
-    <a href="#legacy">Legacy</a>
-    <a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a>
-  </div>
-</nav>
+<header>
+  <hgroup>
+    <h2>EasyEnclave Mini</h2>
+    <p>A confidential computing manifesto · MMXXVI</p>
+  </hgroup>
+  <nav>
+    <ul>
+      <li><a href="#manifesto">Manifesto</a></li>
+      <li><a href="#inside">Inside</a></li>
+      <li><a href="transition.html">How we got here</a></li>
+      <li><a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
 
 <main>
-  <section class="hero">
-    <p class="eyebrow">Project migration</p>
-    <h1>EasyEnclave now lives in <span class="g">EasyEnclave Mini.</span></h1>
-    <p>The active project is the small, CPU-only Intel TDX runtime: a Linux-first PID 1, a unix socket control plane, target-specific images, and hardware attestation without dragging a general-purpose distro into the trusted path.</p>
-    <div class="btns">
-      <a href="https://github.com/easyenclave/easyenclave-mini" class="btn btn-g">Open Mini on GitHub</a>
-      <a href="#migration" class="btn btn-o">Update links</a>
-    </div>
+
+  <section>
+    <figure>
+      <img src="horizon.svg" alt="Synthwave horizon: a striped sun setting behind mountains over a neon perspective grid, with an OUTATIME license plate" width="1600" height="800">
+    </figure>
+    <hgroup>
+      <h1>Where we're going, we don't need commands.</h1>
+      <p>EasyEnclave Mini is a <strong>~50&nbsp;MB</strong> Intel TDX runtime. No general-purpose distro. No container runtime. No SSH. No HTTP. No package manager. Boot. Attest. Run.</p>
+    </hgroup>
+    <p>
+      <a href="https://github.com/easyenclave/easyenclave-mini" role="button">Open Mini on GitHub</a>
+      <a href="transition.html" role="button" class="secondary">How we got here</a>
+    </p>
   </section>
 
-  <section id="why" class="ct">
-    <div class="c">
-      <h2>Why the project moved</h2>
-      <p class="sub">The original EasyEnclave main branch explored two directions: a tiny CPU enclave and a much larger local GPU inference image. Mini is the path that stays aligned with the project goal.</p>
-      <div class="reason">
-        <div>
-          <span class="metric">~50MB</span>
-          <h3>CPU + ZDR model usage</h3>
-          <p>A small TDX runtime can hold private session state, keys, and history inside the confidential VM while routing model calls through provider-side zero-data-retention paths.</p>
-        </div>
-        <div>
-          <span class="metric">~7GB</span>
-          <h3>Local GPU experiment</h3>
-          <p>The CUDA, vLLM, NVIDIA driver, Python, kernel, and userspace stack made the image much larger. That work remains visible in the archived repo, but it is not the active path for Mini.</p>
-        </div>
-      </div>
-      <p class="note">The design rationale came out of <a href="https://github.com/easyenclave/easyenclave/pull/93">PR #93</a>: make the tradeoff explicit, then focus the active project on the smaller confidential-computing shape.</p>
-    </div>
+  <section id="manifesto">
+    <h2>Six things we removed</h2>
+
+    <article>
+      <header><strong>00 — No general-purpose distro</strong></header>
+      <p>Stock distributions ship hundreds of packages no one would consciously add to a trusted computing base if asked one at a time. Mini is a small Rust PID&nbsp;1, a Linux kernel, and your workload binary — and that's the list.</p>
+      <p>If we can't justify it for the attestation report, it isn't in the image.</p>
+    </article>
+
+    <article>
+      <header><strong>01 — No container runtime</strong></header>
+      <p>The enclave already isolates the workload from the host. Stacking <code>containerd</code> inside the VM rebuilds namespaces and cgroups at the layer where you most need to read every line. Workloads run as plain processes.</p>
+      <p>Isolation primitives belong outside what we're trying to attest.</p>
+    </article>
+
+    <article>
+      <header><strong>02 — No package manager</strong></header>
+      <p>Every byte was decided at build time. The image you boot is the image you measure. There's nothing to <code>apt-get</code> inside a running enclave because the enclave isn't a place to install software — it's a place to run a workload you already shipped.</p>
+    </article>
+
+    <article>
+      <header><strong>03 — No SSH daemon</strong></header>
+      <p>You don't ssh into a confidential VM. The point of one is that the operator cannot see in. Control happens through one local unix socket inside the guest, gated by a boot-time token that nobody outside the VM ever sees.</p>
+      <p>If your runbook ends in <em>ssh in and check</em>, you've already failed the threat model.</p>
+    </article>
+
+    <article>
+      <header><strong>04 — No HTTP server</strong></header>
+      <p>The control plane is newline-delimited JSON over a unix socket. There is no public HTTP surface to scan, fingerprint, or 0-day. Anything that talks out, talks out from the workload itself, on its terms.</p>
+    </article>
+
+    <article>
+      <header><strong>05 — No commands to memorize</strong></header>
+      <p>Boot. Attest. Run a workload binary. That's the entire posture. Everything else was a build-time decision baked into a measured, reproducible image — readable end-to-end.</p>
+      <p>Where we're going, we don't need a runbook.</p>
+    </article>
   </section>
 
-  <section id="inside" class="ct">
-    <div class="c">
-      <h2>What stays in Mini</h2>
-      <p class="sub">EasyEnclave Mini keeps the pieces that make the runtime useful and auditable.</p>
-      <div class="grid">
-        <div class="card"><h3>Rust PID 1</h3><p>The guest boots straight into a small Rust runtime that mounts filesystems, loads boot-time config, reaps processes, and starts workloads.</p></div>
-        <div class="card"><h3>Unix socket API</h3><p>Control stays local to the VM through newline-delimited JSON over <code>/var/lib/easyenclave/agent.sock</code>. No HTTP server in the enclave.</p></div>
-        <div class="card"><h3>TDX attestation</h3><p>The runtime produces Intel TDX quotes through Linux <code>configfs-tsm</code>, with caller-controlled report-data support for verifier integrations.</p></div>
-        <div class="card"><h3>Profile builds</h3><p>Targets such as <code>gcp</code>, <code>azure</code>, and <code>local-tdx-qcow2</code> keep cloud and local boot differences in image profiles instead of Rust code.</p></div>
-        <div class="card"><h3>Static workloads</h3><p>Workloads are native static binaries from GitHub Releases or bare commands. No container runtime, registry, package manager, or SSH daemon.</p></div>
-        <div class="card"><h3>Low-LOC direction</h3><p>The active repo is intentionally pedagogical: fewer moving parts, Linux-first assumptions, and small changes that are easy to read and verify.</p></div>
-      </div>
-    </div>
+  <section>
+    <blockquote>
+      1.21 megabytes is plenty.
+      <footer><cite>— flux capacitor, probably</cite></footer>
+    </blockquote>
   </section>
 
-  <section id="migration" class="ct">
-    <div class="c">
-      <h2>Update your links</h2>
-      <p class="sub">Use the Mini repo for active development. Keep the old repo only when you need historical context.</p>
-      <div class="link-table">
-        <div class="link-row link-head"><span>Use this</span><span>For</span></div>
-        <div class="link-row"><span><a href="https://github.com/easyenclave/easyenclave-mini">github.com/easyenclave/easyenclave-mini</a></span><span>Active source, issues, releases, and README</span></div>
-        <div class="link-row"><span><a href="https://github.com/easyenclave/easyenclave-mini#socket-api">Mini socket API</a></span><span>Current API reference</span></div>
-        <div class="link-row"><span><a href="https://github.com/easyenclave/easyenclave-mini#deployment-targets">Mini deployment targets</a></span><span>GCP, Azure, and local TDX image instructions</span></div>
-        <div class="link-row"><span><a href="https://github.com/easyenclave/easyenclave/wiki">Legacy docs</a></span><span>Historical notes from the archived main repo</span></div>
-      </div>
-      <div class="cb">
-        <div class="h">terminal</div>
-<pre>git clone https://github.com/easyenclave/easyenclave-mini
-cd easyenclave-mini
+  <section id="inside">
+    <figure>
+      <img src="defender.svg" alt="DevOps Defender: a pixel-art armored guardian holding a shield bearing a TDX lock, surrounded by circuit traces" width="240" height="280">
+      <figcaption><small>DevOps Defender · stands at the edge of the enclave so you don't have to.</small></figcaption>
+    </figure>
 
-# Build the runtime
-cargo build --release
+    <h2>What's actually inside</h2>
+    <p>Subtraction is the loud half of the story. Here's the quiet half: the small set of pieces that survived the cut. Each one is here because it earns its place in the <strong>attestation report</strong>.</p>
 
-# Build a sealed VM image
-cd image
-make build TARGET=gcp
-make build TARGET=azure
-make build TARGET=local-tdx-qcow2</pre>
-      </div>
-    </div>
+    <dl>
+      <dt><strong>Rust PID 1</strong></dt>
+      <dd>Mounts filesystems, loads boot-time config, reaps processes, starts and supervises the workload. That's the job description.</dd>
+
+      <dt><strong>Linux kernel</strong></dt>
+      <dd>A pinned kernel with the modules required to talk to TDX hardware and bring up the network. Nothing extra is compiled in.</dd>
+
+      <dt><strong>TDX attestation</strong></dt>
+      <dd>Quotes are produced through Linux <code>configfs-tsm</code>, with caller-supplied report-data so verifiers can bind quotes to whatever they're checking.</dd>
+
+      <dt><strong>Unix socket API</strong></dt>
+      <dd>One local socket, newline-delimited JSON, boot-token gated. The full control plane fits on a single page.</dd>
+
+      <dt><strong>Your workload</strong></dt>
+      <dd>A static binary you built, pulled in at image-build time. It runs as the workload — no shim, no init wrapper, no daemon.</dd>
+
+      <dt><strong>Image targets</strong></dt>
+      <dd>Differences between cloud and local boot live in the image profile: <code>gcp</code>, <code>azure</code>, <code>local-tdx-qcow2</code>. The runtime stays the same.</dd>
+    </dl>
   </section>
 
-  <section id="legacy" class="ct">
-    <div class="c">
-      <h2>What happens to the old repo</h2>
-      <p class="sub">The original <code>easyenclave/easyenclave</code> repository is becoming a read-only archive. It remains useful for understanding the previous GPU and image-shape experiments, but new work should start in Mini.</p>
-      <div class="legacy-actions">
-        <a href="https://github.com/easyenclave/easyenclave" class="btn btn-o">View archived repo</a>
-        <a href="https://github.com/easyenclave/easyenclave/pull/93" class="btn btn-o">Read migration rationale</a>
-      </div>
-    </div>
+  <section>
+    <h2>Read more</h2>
+    <p>There is a longer version of this story: why the project split, why a 7&nbsp;GB CUDA image got parked, why the active branch is ~50&nbsp;MB and CPU-only.</p>
+    <p>
+      <a href="transition.html" role="button">How we got here</a>
+      <a href="https://github.com/easyenclave/easyenclave-mini" role="button" class="secondary">Read the source</a>
+    </p>
   </section>
+
 </main>
 
 <footer>
-  <p>
-    <a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a>
-    <a href="https://github.com/easyenclave/easyenclave-mini#socket-api">API</a>
-    <a href="https://github.com/easyenclave/easyenclave-mini#deployment-targets">Docs</a>
-    <a href="https://github.com/easyenclave/easyenclave/wiki">Legacy docs</a>
-  </p>
-  <p style="margin-top:8px">EasyEnclave Mini &mdash; MIT License</p>
+  <small>
+    <a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a> ·
+    <a href="transition.html">How we got here</a> ·
+    <a href="https://github.com/easyenclave/easyenclave/wiki">Legacy wiki</a>
+    <br>
+    EasyEnclave Mini — MIT License — easyenclave.com
+  </small>
 </footer>
 
 </body>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How we got here — EasyEnclave Mini</title>
+<meta name="description" content="The story of the split: from a 7GB GPU image at easyenclave/easyenclave to a ~50MB CPU-only TDX runtime at easyenclave/easyenclave-mini.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.classless.fuchsia.min.css">
+</head>
+<body>
+
+<header>
+  <hgroup>
+    <h2>EasyEnclave Mini</h2>
+    <p>The migration story · how the project got smaller on purpose</p>
+  </hgroup>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="#act1">Act I</a></li>
+      <li><a href="#act2">Act II</a></li>
+      <li><a href="#act3">Act III</a></li>
+      <li><a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <section>
+    <hgroup>
+      <h1>How we got here.</h1>
+      <p>EasyEnclave used to be one repo trying to be two things. This is the short story of why we split the project and parked the larger half — and what's now in <strong>~50&nbsp;MB</strong> of trusted computing base instead of <strong>~7&nbsp;GB</strong>.</p>
+    </hgroup>
+  </section>
+
+  <section id="act1">
+    <header><strong>Act I — The two paths</strong></header>
+    <h2>One repo, two ambitions</h2>
+    <p>The original <code>easyenclave/easyenclave</code> repository explored two ideas at the same time:</p>
+    <ul>
+      <li><strong>A small CPU-only TDX runtime.</strong> A Rust PID&nbsp;1 inside a confidential VM, talking to a workload over a unix socket, producing TDX attestation quotes through Linux <code>configfs-tsm</code>. Around 50&nbsp;MB of image and Linux pieces, plus your workload binary.</li>
+      <li><strong>A local GPU inference image.</strong> The same runtime, but with CUDA, the NVIDIA driver, vLLM, Python, and a much larger kernel and userspace. Around 7&nbsp;GB once everything was inside the verity tree.</li>
+    </ul>
+    <p>Both of these worked. They have different threat models, different blast radii, and very different things to attest. Holding them together inside one repo started costing more than it was worth.</p>
+  </section>
+
+  <section id="act2">
+    <header><strong>Act II — The reckoning</strong></header>
+    <h2>What we'd actually be willing to attest</h2>
+    <p>The honest question was: <em>what would we sign our name on?</em></p>
+    <p>Confidential computing is supposed to be the place where you care about every byte. The GPU image was many gigabytes of CUDA, vLLM, NVIDIA drivers, Python, kernel, and userspace — useful, but not something a person can sit down and audit end-to-end. Pretending otherwise would have been a nice-looking attestation report tied to software nobody had read.</p>
+    <p>The CPU-only path was the opposite: small enough to read, small enough to defend. With a zero-data-retention model API on the outside, the same shape supports private model usage — the secrets and session state stay inside the enclave; the model weights stay where they already are.</p>
+    <blockquote>
+      Where we're going, we don't need a 7&nbsp;GB attestation report.
+      <footer><cite>— easyenclave/easyenclave PR #93, in spirit</cite></footer>
+    </blockquote>
+  </section>
+
+  <section id="act3">
+    <header><strong>Act III — The Mini</strong></header>
+    <h2>What's left, and where it lives</h2>
+    <p>The active project is now <a href="https://github.com/easyenclave/easyenclave-mini"><code>easyenclave/easyenclave-mini</code></a>. The original <a href="https://github.com/easyenclave/easyenclave"><code>easyenclave/easyenclave</code></a> repository stays online as a read-only archive — useful if you want to read the GPU experiment or the older image-shape work, but not where new development happens.</p>
+
+    <figure>
+      <table>
+        <thead>
+          <tr><th>Use this</th><th>For</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/easyenclave/easyenclave-mini">easyenclave-mini</a></td>
+            <td>Active source, issues, releases, README</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/easyenclave/easyenclave-mini#socket-api">Mini socket API</a></td>
+            <td>Current control-plane reference</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/easyenclave/easyenclave-mini#deployment-targets">Mini deployment targets</a></td>
+            <td>GCP, Azure, and local TDX image instructions</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/easyenclave/easyenclave/wiki">Legacy wiki</a></td>
+            <td>Historical notes from the archived main repo</td>
+          </tr>
+        </tbody>
+      </table>
+    </figure>
+
+    <p>The shape of the runtime didn't change. The decisions about what to leave out did, and the project name now says it out loud: <strong>Mini</strong>.</p>
+
+    <p>
+      <a href="index.html" role="button">Read the manifesto</a>
+      <a href="https://github.com/easyenclave/easyenclave-mini" role="button" class="secondary">Open Mini on GitHub</a>
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <small>
+    <a href="index.html">Home</a> ·
+    <a href="https://github.com/easyenclave/easyenclave-mini">GitHub</a> ·
+    <a href="https://github.com/easyenclave/easyenclave/wiki">Legacy wiki</a>
+    <br>
+    EasyEnclave Mini — MIT License — easyenclave.com
+  </small>
+</footer>
+
+</body>
+</html>

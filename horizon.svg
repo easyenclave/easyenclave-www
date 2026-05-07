@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Synthwave horizon: a striped sun setting behind mountains over a neon perspective grid">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#070014"/>
+      <stop offset="55%" stop-color="#2a0040"/>
+      <stop offset="100%" stop-color="#5a0070"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.6" r="0.55">
+      <stop offset="0%"   stop-color="#ffe600"/>
+      <stop offset="38%"  stop-color="#ff6a00"/>
+      <stop offset="78%"  stop-color="#ff00d4"/>
+      <stop offset="100%" stop-color="#9d00ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#1a0030"/>
+      <stop offset="100%" stop-color="#06000a"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <!-- sky -->
+  <rect width="800" height="240" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#fff5ee">
+    <circle cx="60"  cy="30"  r="1.4"/>
+    <circle cx="180" cy="60"  r="1"/>
+    <circle cx="260" cy="20"  r="1"/>
+    <circle cx="380" cy="80"  r="1.5"/>
+    <circle cx="500" cy="40"  r="1"/>
+    <circle cx="620" cy="70"  r="1"/>
+    <circle cx="700" cy="30"  r="1.5"/>
+    <circle cx="80"  cy="120" r="1"/>
+    <circle cx="200" cy="140" r="1.2"/>
+    <circle cx="720" cy="160" r="1"/>
+    <circle cx="320" cy="180" r="1"/>
+    <circle cx="560" cy="170" r="1"/>
+  </g>
+
+  <!-- sun -->
+  <circle cx="400" cy="240" r="160" fill="url(#sun)"/>
+
+  <!-- chrome stripes across the sun (BTTF / synthwave) -->
+  <g fill="#070014">
+    <rect x="240" y="232" width="320" height="8"/>
+    <rect x="240" y="252" width="320" height="6"/>
+    <rect x="240" y="270" width="320" height="5"/>
+    <rect x="240" y="285" width="320" height="4"/>
+    <rect x="240" y="297" width="320" height="3"/>
+  </g>
+
+  <!-- mountain silhouette in front of sun -->
+  <polygon points="0,240 70,200 130,225 200,175 270,235 330,210 400,180 470,225 540,195 610,235 680,185 760,225 800,215 800,240" fill="#0a0014"/>
+
+  <!-- horizon glow line -->
+  <line x1="0" y1="240" x2="800" y2="240" stroke="#ff00d4" stroke-width="2" filter="url(#glow)" opacity="0.9"/>
+  <line x1="0" y1="240" x2="800" y2="240" stroke="#ff5ce0" stroke-width="1"/>
+
+  <!-- floor base -->
+  <rect y="240" width="800" height="160" fill="url(#floor)"/>
+
+  <!-- perspective grid: vertical lines to vanishing point (400,240) -->
+  <g stroke="#00f0ff" stroke-width="1.4" opacity="0.85">
+    <line x1="-600" y1="400" x2="400" y2="240"/>
+    <line x1="-300" y1="400" x2="400" y2="240"/>
+    <line x1="-100" y1="400" x2="400" y2="240"/>
+    <line x1="60"   y1="400" x2="400" y2="240"/>
+    <line x1="180"  y1="400" x2="400" y2="240"/>
+    <line x1="280"  y1="400" x2="400" y2="240"/>
+    <line x1="360"  y1="400" x2="400" y2="240"/>
+    <line x1="440"  y1="400" x2="400" y2="240"/>
+    <line x1="520"  y1="400" x2="400" y2="240"/>
+    <line x1="620"  y1="400" x2="400" y2="240"/>
+    <line x1="740"  y1="400" x2="400" y2="240"/>
+    <line x1="900"  y1="400" x2="400" y2="240"/>
+    <line x1="1100" y1="400" x2="400" y2="240"/>
+    <line x1="1400" y1="400" x2="400" y2="240"/>
+  </g>
+
+  <!-- horizontal grid lines (compressed by perspective) -->
+  <g stroke="#ff00d4" stroke-width="1.4" opacity="0.75">
+    <line x1="0" y1="248"  x2="800" y2="248"/>
+    <line x1="0" y1="260"  x2="800" y2="260"/>
+    <line x1="0" y1="276"  x2="800" y2="276"/>
+    <line x1="0" y1="298"  x2="800" y2="298"/>
+    <line x1="0" y1="328"  x2="800" y2="328"/>
+    <line x1="0" y1="368"  x2="800" y2="368"/>
+  </g>
+
+  <!-- subtle scan lines on the whole image -->
+  <g fill="#000" opacity="0.18">
+    <rect width="800" height="1" y="0"/>
+    <rect width="800" height="1" y="4"/>
+    <rect width="800" height="1" y="8"/>
+    <rect width="800" height="1" y="12"/>
+  </g>
+
+  <!-- "OUTATIME" plate (small, lower right) -->
+  <g transform="translate(620 350)">
+    <rect width="150" height="34" rx="4" fill="#fff5ee" stroke="#0a0014" stroke-width="1.5"/>
+    <text x="75" y="24" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="20" fill="#070014" letter-spacing="3">OUTATIME</text>
+  </g>
+</svg>
